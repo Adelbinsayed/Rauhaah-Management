@@ -133,6 +133,19 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     }
   }, [isOpen, totals.totalAmountBdt, methodButtons, splitDigitalOptions]);
 
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !loading) {
+        if (pendingDueSale) setPendingDueSale(null);
+        else onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, loading, pendingDueSale, onClose]);
+
   if (!isOpen) return null;
 
   const parsedTender = parseFloat(tenderAmount) || 0;
@@ -252,17 +265,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
     }
   };
 
-  useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !loading) {
-        if (pendingDueSale) setPendingDueSale(null);
-        else onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, loading, pendingDueSale, onClose]);
 
   return (
     <div

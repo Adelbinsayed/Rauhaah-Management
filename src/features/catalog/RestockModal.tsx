@@ -81,6 +81,16 @@ export const RestockModal: React.FC<RestockModalProps> = ({
   const trueCostRate = canViewCost ? baseRate * (1 + overhead / 100) : 0;
   const recommendedSellRate = canViewCost ? Math.round(trueCostRate * (1 + margin / 100)) : 0;
 
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const isOil =
@@ -132,14 +142,6 @@ export const RestockModal: React.FC<RestockModalProps> = ({
     }
   };
 
-  React.useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
 
   return (
     <div

@@ -38,6 +38,16 @@ export const DecantPourModal: React.FC<DecantPourModalProps> = ({
     }
   }, [product]);
 
+
+  React.useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen || !product) return null;
 
   const isWeightTola = (shopSettings?.tolaConvention ?? 'volume_12ml') === 'weight_11g';
@@ -84,14 +94,6 @@ export const DecantPourModal: React.FC<DecantPourModalProps> = ({
     onClose();
   };
 
-  React.useEffect(() => {
-    if (!isOpen) return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
 
   return (
     <div
