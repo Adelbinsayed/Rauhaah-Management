@@ -33,12 +33,14 @@ interface CatalogScreenProps {
 }
 
 export const CatalogScreen: React.FC<CatalogScreenProps> = ({ deviceId = 'local-device' }) => {
-  const { currentUser, permissions } = useAppStore();
+  const { activeRoute, currentUser, permissions } = useAppStore();
   const allowCost = canViewCost(permissions);
   const allowPriceEdit = canEditPrices(permissions);
   const allowStockAdjust = hasPermission(permissions, 'stock.adjust');
 
-  const [activeTab, setActiveTab] = useState<'sellables' | 'bulk_prices' | 'taxonomy'>('sellables');
+  const [activeTab, setActiveTab] = useState<'sellables' | 'bulk_prices' | 'taxonomy'>(() =>
+    activeRoute === 'price-list' && canEditPrices(permissions) ? 'bulk_prices' : 'sellables'
+  );
 
   const [sellables, setSellables] = useState<Sellable[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -101,6 +103,14 @@ export const CatalogScreen: React.FC<CatalogScreenProps> = ({ deviceId = 'local-
   useEffect(() => {
     loadData();
   }, [allowCost]);
+
+  useEffect(() => {
+    if (activeRoute === 'price-list' && allowPriceEdit) {
+      setActiveTab('bulk_prices');
+    } else if (activeRoute === 'products' || activeRoute === 'stock') {
+      setActiveTab('sellables');
+    }
+  }, [activeRoute, allowPriceEdit]);
 
   useEffect(() => {
     if (!allowPriceEdit && activeTab === 'bulk_prices') {

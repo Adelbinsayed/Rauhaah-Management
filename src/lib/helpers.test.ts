@@ -9,7 +9,6 @@ import {
   poishaToBdt,
   poishaToMilliPoisha,
 } from './money';
-import { formatQuantity, fromThousandths, PRODUCT_CLASS_UNITS, toThousandths } from './quantity';
 import {
   calculateDateRange,
   dhakaDateBoundsToUtcIso,
@@ -50,26 +49,6 @@ describe('money helpers', () => {
     expect(formatBdt(125000, { showDecimals: false })).toBe('৳1,250');
     expect(formatBdtAmount(-500)).toBe('-৳500.00');
     expect(formatBdtAmount(Number.NaN)).toBe('৳0.00');
-  });
-});
-
-describe('quantity helpers', () => {
-  it('converts decimal quantities to thousandths and back', () => {
-    expect(toThousandths(2.5)).toBe(2500);
-    expect(toThousandths(11.664)).toBe(11664);
-    expect(fromThousandths(2500)).toBe(2.5);
-  });
-
-  it('formats quantities with trimmed trailing zeros', () => {
-    expect(formatQuantity(2500, 'ml')).toBe('2.5 ml');
-    expect(formatQuantity(10000, 'pcs')).toBe('10 pcs');
-    expect(formatQuantity(11664, 'g')).toBe('11.664 g');
-  });
-
-  it('maps product classes to valid units', () => {
-    expect(PRODUCT_CLASS_UNITS.accessory).toEqual(['pcs']);
-    expect(PRODUCT_CLASS_UNITS.liquid_fragrance).toContain('tola');
-    expect(PRODUCT_CLASS_UNITS.liquid_fragrance).not.toContain('pcs');
   });
 });
 

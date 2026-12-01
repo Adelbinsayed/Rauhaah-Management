@@ -102,15 +102,6 @@ The compiled binary will be generated at `src-tauri/target/release/rauhaah-manag
 
 ---
 
-## 🎬 SaaS Presentation Video
-
-A 60 FPS interactive motion-graphics demo video player is included in this repository!
-To experience the animated presentation:
-- Open [`public/presentation.html`](./public/presentation.html) in any modern web browser.
-- Or click the built-in **"Record &amp; Download MP4"** button in the player to capture a 1080p demo video.
-
----
-
 ## 🔒 Security &amp; Privacy
 
 - **100% Offline-First:** Rauhaah operates entirely locally. No sales, customer details, or revenue data are ever transmitted to any external cloud server.
