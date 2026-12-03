@@ -154,6 +154,7 @@ export const SuppliersScreen: React.FC<SuppliersScreenProps> = ({ deviceId }) =>
         );
       }
       setModalOpen(false);
+      setPurchaseDetailsCache({});
       await loadSuppliers();
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : String(err));

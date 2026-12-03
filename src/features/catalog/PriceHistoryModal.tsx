@@ -44,9 +44,9 @@ export const PriceHistoryModal: React.FC<PriceHistoryModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px] overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px]"
     >
-      <div className="w-full max-w-2xl bg-surface border border-hairline-strong rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.16)] dark:shadow-none p-6 my-8 space-y-6">
+      <div className="w-full max-w-2xl bg-surface border border-hairline-strong rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.16)] dark:shadow-none p-6 max-h-[90vh] flex flex-col overflow-hidden space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-hairline">
           <div className="flex items-center gap-3">

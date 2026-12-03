@@ -200,91 +200,94 @@ export const ProductModal: React.FC<ProductModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px] overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px]"
     >
-      <div className="w-full max-w-xl bg-surface border border-hairline-strong rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.16)] dark:shadow-none p-6 my-8 space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-hairline">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-accent/12 border border-accent/25 flex items-center justify-center text-accent-ink">
-              <PackagePlus className="w-4 h-4" strokeWidth={1.5} />
+      <div className="w-full max-w-xl bg-surface border border-hairline-strong rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.16)] dark:shadow-none max-h-[90vh] flex flex-col overflow-hidden">
+        {/* Pinned Header + Product Type Tabs */}
+        <div className="shrink-0 px-6 pt-5 pb-4 border-b border-hairline space-y-4 bg-surface">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-accent/12 border border-accent/25 flex items-center justify-center text-accent-ink">
+                <PackagePlus className="w-4 h-4" strokeWidth={1.5} />
+              </div>
+              <div>
+                <h2 className="text-base font-medium text-ink">Add new product</h2>
+                <p className="text-xs text-ink-muted">
+                  Automatic +15% true cost &amp; +25% live benchmark pricing
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-base font-medium text-ink">Add new product</h2>
-              <p className="text-xs text-ink-muted">
-                Automatic +15% true cost &amp; +25% live benchmark pricing
-              </p>
-            </div>
+            <button
+              type="button"
+              aria-label="Close modal"
+              onClick={onClose}
+              className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-raised transition-colors duration-150 ease-unslop"
+            >
+              <X className="w-4 h-4" strokeWidth={1.5} />
+            </button>
           </div>
-          <button
-            type="button"
-            aria-label="Close modal"
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-raised transition-colors duration-150 ease-unslop"
-          >
-            <X className="w-4 h-4" strokeWidth={1.5} />
-          </button>
+
+          {/* Product Type Selector */}
+          <div className="grid grid-cols-3 gap-2 p-1 bg-raised border border-hairline rounded-lg">
+            <button
+              type="button"
+              onClick={() => {
+                setProductKind('oil');
+                handleQuantityChange('100');
+              }}
+              className={`flex items-center justify-center gap-2 py-2 px-3 rounded-md text-xs font-medium transition-colors duration-150 ease-unslop ${
+                productKind === 'oil'
+                  ? 'bg-accent text-accent-fg font-semibold'
+                  : 'text-ink-muted hover:text-ink'
+              }`}
+            >
+              <Droplet className="w-4 h-4" strokeWidth={1.5} />
+              <span>Attar / Oil (ml)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setProductKind('packaged');
+                handleQuantityChange('20');
+              }}
+              className={`flex items-center justify-center gap-2 py-2 px-3 rounded-md text-xs font-medium transition-colors duration-150 ease-unslop ${
+                productKind === 'packaged'
+                  ? 'bg-accent text-accent-fg font-semibold'
+                  : 'text-ink-muted hover:text-ink'
+              }`}
+            >
+              <Box className="w-4 h-4" strokeWidth={1.5} />
+              <span>Packaged (pcs)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setProductKind('accessory');
+                handleQuantityChange('50');
+              }}
+              className={`flex items-center justify-center gap-2 py-2 px-3 rounded-md text-xs font-medium transition-colors duration-150 ease-unslop ${
+                productKind === 'accessory'
+                  ? 'bg-accent text-accent-fg font-semibold'
+                  : 'text-ink-muted hover:text-ink'
+              }`}
+            >
+              <Tag className="w-4 h-4" strokeWidth={1.5} />
+              <span>Accessory (pcs)</span>
+            </button>
+          </div>
+
+          {error && (
+            <div className="flex items-start gap-2.5 p-3 rounded-lg bg-negative/10 border border-negative/25 text-negative text-xs">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
+              <span>{error}</span>
+            </div>
+          )}
         </div>
 
-        {/* Product Type Selector */}
-        <div className="grid grid-cols-3 gap-2 p-1 bg-raised border border-hairline rounded-lg">
-          <button
-            type="button"
-            onClick={() => {
-              setProductKind('oil');
-              handleQuantityChange('100');
-            }}
-            className={`flex items-center justify-center gap-2 py-2 px-3 rounded-md text-xs font-medium transition-colors duration-150 ease-unslop ${
-              productKind === 'oil'
-                ? 'bg-accent text-accent-fg font-semibold'
-                : 'text-ink-muted hover:text-ink'
-            }`}
-          >
-            <Droplet className="w-4 h-4" strokeWidth={1.5} />
-            <span>Attar / Oil (ml)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setProductKind('packaged');
-              handleQuantityChange('20');
-            }}
-            className={`flex items-center justify-center gap-2 py-2 px-3 rounded-md text-xs font-medium transition-colors duration-150 ease-unslop ${
-              productKind === 'packaged'
-                ? 'bg-accent text-accent-fg font-semibold'
-                : 'text-ink-muted hover:text-ink'
-            }`}
-          >
-            <Box className="w-4 h-4" strokeWidth={1.5} />
-            <span>Packaged (pcs)</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setProductKind('accessory');
-              handleQuantityChange('50');
-            }}
-            className={`flex items-center justify-center gap-2 py-2 px-3 rounded-md text-xs font-medium transition-colors duration-150 ease-unslop ${
-              productKind === 'accessory'
-                ? 'bg-accent text-accent-fg font-semibold'
-                : 'text-ink-muted hover:text-ink'
-            }`}
-          >
-            <Tag className="w-4 h-4" strokeWidth={1.5} />
-            <span>Accessory (pcs)</span>
-          </button>
-        </div>
-
-        {error && (
-          <div className="flex items-start gap-2.5 p-3 rounded-lg bg-negative/10 border border-negative/25 text-negative text-xs">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
           {/* Basic Details */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
@@ -523,9 +526,10 @@ export const ProductModal: React.FC<ProductModalProps> = ({
               Benchmark reference price. At the POS counter you can adjust or discount freely during sales negotiation.
             </p>
           </div>
+          </div>
 
-          {/* Action buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-hairline">
+          {/* Pinned Action buttons */}
+          <div className="shrink-0 flex items-center justify-end gap-3 px-6 py-4 border-t border-hairline bg-surface">
             <button
               type="button"
               onClick={onClose}

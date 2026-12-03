@@ -169,6 +169,33 @@ export const posRepo = {
       console.warn('Branch lookup for sale:', err);
     }
 
+    // Resolve customer ID safely so stale or empty UI customer state cannot trigger FK failures
+    let resolvedCustomerId: string | null = customer?.id?.trim() || null;
+    if (resolvedCustomerId) {
+      const existingCust = await dbQuery<{ id: string }>(
+        `SELECT id FROM customers WHERE id = ? AND deleted_at IS NULL LIMIT 1`,
+        [resolvedCustomerId]
+      );
+      if (existingCust.length === 0) {
+        const cleanPhone = customer?.phone ? normalizePhoneNumber(customer.phone) : '';
+        if (cleanPhone) {
+          const byPhone = await this.getCustomerByPhone(cleanPhone);
+          if (byPhone) {
+            resolvedCustomerId = byPhone.id;
+          } else {
+            const created = await this.quickCreateCustomer(
+              cleanPhone,
+              customer?.name?.trim() || `Customer ${cleanPhone.slice(-4)}`,
+              deviceId
+            );
+            resolvedCustomerId = created.id;
+          }
+        } else {
+          resolvedCustomerId = null;
+        }
+      }
+    }
+
     // Resolve cashier username for audit_log
     let resolvedCashierName = 'Cashier';
     try {
@@ -201,7 +228,7 @@ export const posRepo = {
       params: [
         saleId,
         invoiceNumber,
-        customer ? customer.id : null,
+        resolvedCustomerId,
         customer ? customer.name : 'Walk-in Customer',
         customer ? customer.phone : null,
         cashierId,
@@ -326,14 +353,14 @@ export const posRepo = {
     }
 
     // 4. Update customer due if unpaid balance exists
-    if (customer && totals.dueAmountBdt > 0) {
+    if (resolvedCustomerId && totals.dueAmountBdt > 0) {
       statements.push({
         sql: `UPDATE customers
               SET due_balance_bdt = due_balance_bdt + ?, updated_at = ?
               WHERE id = ?`,
-        params: [totals.dueAmountBdt, now, customer.id],
+        params: [totals.dueAmountBdt, now, resolvedCustomerId],
       });
-      statements.push(createChangeLogStatement('customers', customer.id, 'update', now));
+      statements.push(createChangeLogStatement('customers', resolvedCustomerId, 'update', now));
     }
 
     // 5. Audit & Change Log

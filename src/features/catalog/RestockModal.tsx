@@ -147,44 +147,47 @@ export const RestockModal: React.FC<RestockModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px] overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-[2px]"
     >
-      <div className="w-full max-w-xl bg-surface border border-hairline-strong rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.16)] dark:shadow-none p-6 my-8 space-y-6">
-        {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-hairline">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-lg bg-positive/10 border border-positive/25 flex items-center justify-center text-positive">
-              <PlusCircle className="w-4 h-4" strokeWidth={1.5} />
+      <div className="w-full max-w-xl bg-surface border border-hairline-strong rounded-2xl shadow-[0_12px_36px_rgba(0,0,0,0.16)] dark:shadow-none max-h-[90vh] flex flex-col overflow-hidden">
+        {/* Pinned Header */}
+        <div className="shrink-0 px-6 pt-5 pb-4 border-b border-hairline space-y-3 bg-surface">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-9 h-9 rounded-lg bg-positive/10 border border-positive/25 flex items-center justify-center text-positive">
+                <PlusCircle className="w-4 h-4" strokeWidth={1.5} />
+              </div>
+              <div>
+                <h2 className="text-base font-medium text-ink">
+                  {initialProduct ? `Restock: ${initialProduct.name}` : 'Restock / add purchase'}
+                </h2>
+                <p className="text-xs text-ink-muted">
+                  {initialProduct
+                    ? 'Record incoming shipment, update stock, and recalculate benchmark price'
+                    : 'Select an existing product to record incoming shipment, cost, and benchmark price'}
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-base font-medium text-ink">
-                {initialProduct ? `Restock: ${initialProduct.name}` : 'Restock / add purchase'}
-              </h2>
-              <p className="text-xs text-ink-muted">
-                {initialProduct
-                  ? 'Record incoming shipment, update stock, and recalculate benchmark price'
-                  : 'Select an existing product to record incoming shipment, cost, and benchmark price'}
-              </p>
-            </div>
+            <button
+              type="button"
+              aria-label="Close modal"
+              onClick={onClose}
+              className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-raised transition-colors duration-150 ease-unslop"
+            >
+              <X className="w-4 h-4" strokeWidth={1.5} />
+            </button>
           </div>
-          <button
-            type="button"
-            aria-label="Close modal"
-            onClick={onClose}
-            className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-raised transition-colors duration-150 ease-unslop"
-          >
-            <X className="w-4 h-4" strokeWidth={1.5} />
-          </button>
+
+          {error && (
+            <div className="flex items-start gap-2.5 p-3 rounded-lg bg-negative/10 border border-negative/25 text-negative text-xs">
+              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
+              <span>{error}</span>
+            </div>
+          )}
         </div>
 
-        {error && (
-          <div className="flex items-start gap-2.5 p-3 rounded-lg bg-negative/10 border border-negative/25 text-negative text-xs">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.5} />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-4">
           {/* If opened directly from row, show Product Details Header directly */}
           {initialProduct ? (
             <div className="p-4 rounded-xl bg-raised border border-accent/30 flex items-center justify-between gap-3">
@@ -415,9 +418,10 @@ export const RestockModal: React.FC<RestockModalProps> = ({
               )}
             </div>
           )}
+          </div>
 
-          {/* Action buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-hairline">
+          {/* Pinned Action buttons */}
+          <div className="shrink-0 flex items-center justify-end gap-3 px-6 py-4 border-t border-hairline bg-surface">
             <button
               type="button"
               onClick={onClose}

@@ -126,13 +126,14 @@ export const purchasesRepo = {
     deviceId: string
   ): Promise<void> {
     const now = nowUtcIso();
+    const cleanName = supplier.name.trim();
     await dbBatchTx([
       {
         sql: `UPDATE suppliers
               SET name = ?, contact_person = ?, phone = ?, email = ?, address = ?, notes = ?, is_active = ?, updated_at = ?, device_id = ?
               WHERE id = ?`,
         params: [
-          supplier.name.trim(),
+          cleanName,
           supplier.contactPerson?.trim() || null,
           supplier.phone?.trim() || null,
           supplier.email?.trim() || null,
@@ -143,6 +144,12 @@ export const purchasesRepo = {
           deviceId,
           supplier.id,
         ],
+      },
+      {
+        sql: `UPDATE purchases
+              SET supplier_name = ?, updated_at = ?
+              WHERE supplier_id = ?`,
+        params: [cleanName, now, supplier.id],
       },
       createChangeLogStatement('suppliers', supplier.id, 'update', now),
     ]);
@@ -224,11 +231,13 @@ export const purchasesRepo = {
     searchQuery?: string;
   }): Promise<Purchase[]> {
     let sql = `
-      SELECT p.id, p.purchase_number, p.supplier_id, p.supplier_name, p.branch_id,
-             p.status, p.total_amount_bdt, p.paid_amount_bdt, p.payment_method,
+      SELECT p.id, p.purchase_number, p.supplier_id,
+             COALESCE(s.name, p.supplier_name) AS supplier_name,
+             p.branch_id, p.status, p.total_amount_bdt, p.paid_amount_bdt, p.payment_method,
              p.reference_number, p.notes, p.received_by_user_id, p.received_by_username,
              p.received_at, p.created_at, p.updated_at
       FROM purchases p
+      LEFT JOIN suppliers s ON p.supplier_id = s.id
       WHERE p.deleted_at IS NULL
     `;
     const sqlParams: (string | number)[] = [];
@@ -246,7 +255,7 @@ export const purchasesRepo = {
       sqlParams.push(params.supplierId);
     }
     if (params?.searchQuery?.trim()) {
-      sql += ` AND (p.purchase_number LIKE ? ESCAPE '\\' OR p.supplier_name LIKE ? ESCAPE '\\' OR p.reference_number LIKE ? ESCAPE '\\')`;
+      sql += ` AND (p.purchase_number LIKE ? ESCAPE '\\' OR COALESCE(s.name, p.supplier_name) LIKE ? ESCAPE '\\' OR p.reference_number LIKE ? ESCAPE '\\')`;
       const q = `%${sanitizeSqlLikePattern(params.searchQuery)}%`;
       sqlParams.push(q, q, q);
     }
@@ -310,7 +319,13 @@ export const purchasesRepo = {
       received_at: string;
       created_at: string;
       updated_at: string;
-    }>(`SELECT * FROM purchases WHERE id = ? AND deleted_at IS NULL`, [purchaseId]);
+    }>(
+      `SELECT p.*, COALESCE(s.name, p.supplier_name) AS supplier_name
+       FROM purchases p
+       LEFT JOIN suppliers s ON p.supplier_id = s.id
+       WHERE p.id = ? AND p.deleted_at IS NULL`,
+      [purchaseId]
+    );
 
     if (purchaseRows.length === 0) return null;
     const p = purchaseRows[0];

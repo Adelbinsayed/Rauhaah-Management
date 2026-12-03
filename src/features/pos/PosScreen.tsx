@@ -504,7 +504,7 @@ export const PosScreen: React.FC<PosScreenProps> = ({ deviceId }) => {
   const handleResumeCart = (hold: HeldCart) => {
     setCartItems(hold.items);
     setStockError(null);
-    setSelectedCustomer(hold.customer);
+    setSelectedCustomer(hold.customer?.id?.trim() ? hold.customer : null);
     setCustomerPhone(hold.customer ? hold.customer.phone : '');
     setCustomerName(
       hold.customer
@@ -542,24 +542,21 @@ export const PosScreen: React.FC<PosScreenProps> = ({ deviceId }) => {
     }
 
     // Determine customer to link: selected or auto-created from entered phone/name
-    let finalCustomer: Customer | null = selectedCustomer;
+    let finalCustomer: Customer | null =
+      selectedCustomer && selectedCustomer.id?.trim() ? selectedCustomer : null;
     const cleanPhone = customerPhone.trim().replace(/[\s-]/g, '');
     const cleanName = customerName.trim();
 
     if (!finalCustomer && cleanPhone) {
-      try {
-        const existing = await posRepo.getCustomerByPhone(cleanPhone);
-        if (existing) {
-          finalCustomer = existing;
-        } else {
-          finalCustomer = await posRepo.quickCreateCustomer(
-            cleanPhone,
-            cleanName || `Customer ${cleanPhone.slice(-4)}`,
-            deviceId
-          );
-        }
-      } catch (err) {
-        console.warn('Customer auto-create/lookup during sale execution:', err);
+      const existing = await posRepo.getCustomerByPhone(cleanPhone);
+      if (existing) {
+        finalCustomer = existing;
+      } else {
+        finalCustomer = await posRepo.quickCreateCustomer(
+          cleanPhone,
+          cleanName || `Customer ${cleanPhone.slice(-4)}`,
+          deviceId
+        );
       }
     }
 
